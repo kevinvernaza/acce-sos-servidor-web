@@ -1,0 +1,39 @@
+
+# Entorno virtual
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Bases de datos locales
+*.sqlite3
+*.sqlite3-journal
+
+# Credenciales y variables privadas
+.env
+.env.*
+credenciales_prueba.txt
+credentials*.json
+service-account*.json
+secrets/
+
+# Copias de seguridad
+respaldo_antes_api/
+
+# Archivos estáticos generados
+staticfiles/
+
+# Archivos subidos por usuarios
+media/
+
+# Editores
+.idea/
+.vscode/
+
+# Caché
+.pytest_cache/
+.coverage

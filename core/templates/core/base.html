@@ -1,0 +1,78 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#102a43">
+
+    <title>{% block title %}Accesos Vasculares{% endblock %}</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'core/css/estilos.css' %}"
+    >
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}app-body{% endblock %}">
+
+    <div class="site-shell">
+
+        <header class="topbar">
+
+            <div class="topbar-inner">
+
+                <a
+                    class="brand"
+                    href="{% block brand_url %}{% url 'login_especialista' %}{% endblock %}"
+                    aria-label="Accesos Vasculares, inicio"
+                >
+                    <span class="brand-mark">AV</span>
+
+                    <span class="brand-copy">
+                        <strong>Accesos Vasculares</strong>
+                        <small>Plataforma de seguimiento</small>
+                    </span>
+                </a>
+
+                <div class="topbar-actions">
+                    {% block header_actions %}
+                    {% endblock %}
+                </div>
+
+            </div>
+
+        </header>
+
+        <main class="page-container">
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+        <footer class="site-footer">
+
+            <div class="footer-inner">
+
+                <span>
+                    Accesos Vasculares
+                </span>
+
+                <span>
+                    Prototipo académico · Entorno de laboratorio
+                </span>
+
+            </div>
+
+        </footer>
+
+    </div>
+
+</body>
+</html>

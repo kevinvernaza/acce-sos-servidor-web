@@ -1,0 +1,155 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Iniciar sesión | Accesos Vasculares{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block header_actions %}
+    <span class="topbar-note">
+        <span class="status-dot"></span>
+        Acceso para personal autorizado
+    </span>
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-layout">
+
+    <div class="auth-intro">
+
+        <div class="auth-intro-content">
+
+            <div class="auth-kicker">
+                <span class="status-dot"></span>
+                Plataforma de seguimiento
+            </div>
+
+            <h1>
+                Seguimiento organizado de accesos vasculares.
+            </h1>
+
+            <p>
+                Espacio de trabajo para el enfermero especialista,
+                orientado al registro de accesos vasculares y la
+                consulta de alertas generadas durante las valoraciones.
+            </p>
+
+            <div class="auth-points">
+
+                <div class="auth-point">
+                    <span class="auth-point-mark">✓</span>
+                    Registro de accesos FAV y CVC
+                </div>
+
+                <div class="auth-point">
+                    <span class="auth-point-mark">✓</span>
+                    Generación de identificadores QR
+                </div>
+
+                <div class="auth-point">
+                    <span class="auth-point-mark">✓</span>
+                    Consulta del historial de alertas
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="auth-intro-footer">
+            Prototipo académico · Acceso restringido por usuario
+        </div>
+
+    </div>
+
+
+    <div class="auth-card">
+
+        <div class="auth-card-header">
+
+            <p class="eyebrow">Área profesional</p>
+
+            <h2>Iniciar sesión</h2>
+
+            <p>
+                Introduzca sus credenciales para acceder
+                a la plataforma.
+            </p>
+
+        </div>
+
+
+        {% if mensaje_error %}
+
+            <div class="alert-message alert-error" role="alert">
+                {{ mensaje_error }}
+            </div>
+
+        {% endif %}
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="form-field">
+
+                <label for="username">
+                    Nombre de usuario
+                </label>
+
+                <input
+                    class="form-control"
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Ingrese su usuario"
+                    autocomplete="username"
+                    required
+                    autofocus
+                >
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="password">
+                    Contraseña
+                </label>
+
+                <input
+                    class="form-control"
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Ingrese su contraseña"
+                    autocomplete="current-password"
+                    required
+                >
+
+            </div>
+
+
+            <button
+                class="btn btn-primary btn-full"
+                type="submit"
+            >
+                Ingresar a la plataforma
+                <span aria-hidden="true">→</span>
+            </button>
+
+        </form>
+
+
+        <div class="auth-footnote">
+            Utilice únicamente la cuenta que le haya sido
+            asignada. Las contraseñas no se muestran en esta
+            plataforma.
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

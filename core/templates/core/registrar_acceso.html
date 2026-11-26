@@ -1,0 +1,237 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Registrar acceso | Accesos Vasculares{% endblock %}
+
+{% block header_actions %}
+
+<nav class="main-nav" aria-label="Navegación principal">
+
+    <a class="nav-link" href="{% url 'panel_especialista' %}">
+        Inicio
+    </a>
+
+    <a class="nav-link active"
+       href="{% url 'registrar_acceso' %}"
+       aria-current="page">
+        Registrar acceso
+    </a>
+
+    <a class="nav-link" href="{% url 'consultar_alertas' %}">
+        Consultar alertas
+    </a>
+
+    <a class="nav-link logout-link"
+       href="{% url 'logout_especialista' %}">
+        Salir
+    </a>
+
+</nav>
+
+{% endblock %}
+
+
+{% block content %}
+
+<section class="page-heading">
+
+    <p class="eyebrow">Gestión de registros</p>
+
+    <h1>Registrar acceso vascular</h1>
+
+    <p>
+        Seleccione el tipo de acceso y su ubicación exacta.
+        El identificador y el código QR se generarán
+        automáticamente al guardar el registro.
+    </p>
+
+</section>
+
+
+<section class="card card-padding form-card">
+
+    <div class="card-heading">
+        <h2>Información del acceso</h2>
+
+        <p>
+            Los dos campos son obligatorios para los nuevos registros.
+        </p>
+    </div>
+
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {% if formulario.non_field_errors %}
+            <div class="alert-message alert-error" role="alert">
+                {{ formulario.non_field_errors }}
+            </div>
+        {% endif %}
+
+
+        <div class="form-field">
+
+            <label for="{{ formulario.tipo.id_for_label }}">
+                Tipo de acceso vascular
+            </label>
+
+            {{ formulario.tipo }}
+
+            {% if formulario.tipo.errors %}
+                <div class="form-errors" role="alert">
+                    {{ formulario.tipo.errors }}
+                </div>
+            {% endif %}
+
+            <span class="form-help">
+                Seleccione FAV, CVC o FAV + CVC cuando existan
+                dos accesos vasculares.
+            </span>
+
+        </div>
+
+
+        <div class="form-field">
+
+            <label for="{{ formulario.ubicacion.id_for_label }}">
+                Ubicación exacta del acceso
+            </label>
+
+            {{ formulario.ubicacion }}
+
+            {% if formulario.ubicacion.errors %}
+                <div class="form-errors" role="alert">
+                    {{ formulario.ubicacion.errors }}
+                </div>
+            {% endif %}
+
+            <span class="form-help">
+                Las ubicaciones disponibles dependen del tipo
+                de acceso seleccionado.
+            </span>
+
+        </div>
+
+
+        <div class="form-actions">
+
+            <a class="btn btn-secondary"
+               href="{% url 'panel_especialista' %}">
+                Cancelar
+            </a>
+
+            <button class="btn btn-primary" type="submit">
+                Registrar y generar QR
+                <span aria-hidden="true">→</span>
+            </button>
+
+        </div>
+
+    </form>
+
+
+    <div class="form-note">
+
+        <div class="info-strip-icon" aria-hidden="true">
+            i
+        </div>
+
+        <div>
+            <strong>Identificación y privacidad</strong>
+
+            <p>
+                El código QR contiene únicamente el identificador
+                del acceso vascular. No introduzca nombres,
+                cédulas ni datos clínicos personales.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const tipoSelect = document.getElementById(
+        '{{ formulario.tipo.id_for_label }}'
+    );
+
+    const ubicacionSelect = document.getElementById(
+        '{{ formulario.ubicacion.id_for_label }}'
+    );
+
+    const opcionesPorTipo = {
+        FAV: [
+            { value: '1', label: 'Brazo derecho' },
+            { value: '2', label: 'Brazo izquierdo' },
+            { value: '3', label: 'Miembro inferior derecho' },
+            { value: '4', label: 'Miembro inferior izquierdo' }
+        ],
+
+        CVC: [
+            { value: '5', label: 'Catéter yugular derecho' },
+            { value: '6', label: 'Catéter yugular izquierdo' },
+            { value: '7', label: 'Catéter femoral derecho' },
+            { value: '8', label: 'Catéter femoral izquierdo' }
+        ],
+
+        MIX: [
+            {
+                value: '9',
+                label: 'Dos accesos vasculares: FAV + CVC'
+            }
+        ]
+    };
+
+    function actualizarUbicaciones() {
+
+        const valorAnterior = ubicacionSelect.value;
+        const opciones = opcionesPorTipo[tipoSelect.value] || [];
+
+        ubicacionSelect.innerHTML = '';
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = tipoSelect.value
+            ? 'Seleccione la ubicación exacta'
+            : 'Primero seleccione el tipo de acceso';
+
+        ubicacionSelect.appendChild(placeholder);
+
+        opciones.forEach(function (opcion) {
+
+            const elemento = document.createElement('option');
+
+            elemento.value = opcion.value;
+            elemento.textContent = opcion.label;
+
+            ubicacionSelect.appendChild(elemento);
+        });
+
+        // Conservar la selección si el formulario vuelve
+        // a mostrarse con errores y la opción sigue siendo válida.
+        const seleccionValida = opciones.some(function (opcion) {
+            return opcion.value === valorAnterior;
+        });
+
+        ubicacionSelect.value = seleccionValida
+            ? valorAnterior
+            : '';
+    }
+
+    tipoSelect.addEventListener(
+        'change',
+        actualizarUbicaciones
+    );
+
+    // Inicializar también cuando se vuelve a mostrar
+    // un formulario que contiene errores de validación.
+    actualizarUbicaciones();
+
+});
+</script>
+
+{% endblock %}

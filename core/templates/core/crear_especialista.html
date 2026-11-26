@@ -1,0 +1,255 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Crear especialista | Accesos Vasculares{% endblock %}
+
+{% block brand_url %}{% url 'panel_administrador' %}{% endblock %}
+
+{% block header_actions %}
+
+<nav class="main-nav" aria-label="Navegación administrativa">
+
+    <a
+        class="nav-link"
+        href="{% url 'panel_administrador' %}"
+    >
+        Inicio
+    </a>
+
+    <a
+        class="nav-link active"
+        href="{% url 'crear_especialista' %}"
+        aria-current="page"
+    >
+        Crear especialista
+    </a>
+
+    <form
+        method="POST"
+        action="{% url 'logout_administrador' %}"
+        class="logout-form"
+    >
+        {% csrf_token %}
+
+        <button
+            type="submit"
+            class="nav-link logout-link"
+        >
+            Cerrar sesión
+        </button>
+
+    </form>
+
+</nav>
+
+{% endblock %}
+
+
+{% block content %}
+
+<section class="page-heading">
+
+    <p class="eyebrow">Gestión de usuarios</p>
+
+    <h1>Crear cuenta de especialista</h1>
+
+    <p>
+        Complete los datos del profesional. Al guardar,
+        la cuenta quedará habilitada para iniciar sesión
+        en la plataforma del especialista.
+    </p>
+
+</section>
+
+
+<section class="card card-padding form-card">
+
+    <div class="card-heading">
+
+        <h2>Datos de la cuenta</h2>
+
+        <p>
+            Los campos marcados como obligatorios deben completarse.
+        </p>
+
+    </div>
+
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+
+        {% if formulario.non_field_errors %}
+
+            <div class="alert-message alert-error" role="alert">
+                {{ formulario.non_field_errors }}
+            </div>
+
+        {% endif %}
+
+
+        <div class="form-field">
+
+            <label for="{{ formulario.first_name.id_for_label }}">
+                Nombres
+            </label>
+
+            {{ formulario.first_name }}
+
+            {% if formulario.first_name.errors %}
+                <div class="form-errors">
+                    {{ formulario.first_name.errors }}
+                </div>
+            {% endif %}
+
+        </div>
+
+
+        <div class="form-field">
+
+            <label for="{{ formulario.last_name.id_for_label }}">
+                Apellidos
+            </label>
+
+            {{ formulario.last_name }}
+
+            {% if formulario.last_name.errors %}
+                <div class="form-errors">
+                    {{ formulario.last_name.errors }}
+                </div>
+            {% endif %}
+
+        </div>
+
+
+        <div class="form-field">
+
+            <label for="{{ formulario.username.id_for_label }}">
+                Nombre de usuario
+            </label>
+
+            {{ formulario.username }}
+
+            {% if formulario.username.help_text %}
+                <span class="form-help">
+                    {{ formulario.username.help_text }}
+                </span>
+            {% endif %}
+
+            {% if formulario.username.errors %}
+                <div class="form-errors">
+                    {{ formulario.username.errors }}
+                </div>
+            {% endif %}
+
+        </div>
+
+
+        <div class="form-field">
+
+            <label for="{{ formulario.email.id_for_label }}">
+                Correo electrónico (opcional)
+            </label>
+
+            {{ formulario.email }}
+
+            {% if formulario.email.errors %}
+                <div class="form-errors">
+                    {{ formulario.email.errors }}
+                </div>
+            {% endif %}
+
+        </div>
+
+
+        <div class="form-field">
+
+            <label for="{{ formulario.password1.id_for_label }}">
+                Contraseña inicial
+            </label>
+
+            {{ formulario.password1 }}
+
+            {% if formulario.password1.help_text %}
+                <span class="form-help">
+                    {{ formulario.password1.help_text }}
+                </span>
+            {% endif %}
+
+            {% if formulario.password1.errors %}
+                <div class="form-errors">
+                    {{ formulario.password1.errors }}
+                </div>
+            {% endif %}
+
+        </div>
+
+
+        <div class="form-field">
+
+            <label for="{{ formulario.password2.id_for_label }}">
+                Confirmar contraseña
+            </label>
+
+            {{ formulario.password2 }}
+
+            {% if formulario.password2.help_text %}
+                <span class="form-help">
+                    {{ formulario.password2.help_text }}
+                </span>
+            {% endif %}
+
+            {% if formulario.password2.errors %}
+                <div class="form-errors">
+                    {{ formulario.password2.errors }}
+                </div>
+            {% endif %}
+
+        </div>
+
+
+        <div class="form-actions">
+
+            <a
+                class="btn btn-secondary"
+                href="{% url 'panel_administrador' %}"
+            >
+                Cancelar
+            </a>
+
+            <button
+                class="btn btn-primary"
+                type="submit"
+            >
+                Crear cuenta de especialista
+            </button>
+
+        </div>
+
+    </form>
+
+
+    <div class="form-note">
+
+        <div class="info-strip-icon">
+            i
+        </div>
+
+        <div>
+
+            <strong>Asignación automática de permisos</strong>
+
+            <p>
+                La cuenta se creará como usuario activo, sin permisos
+                administrativos y con el grupo Especialistas. No es
+                necesario asignar el rol manualmente.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

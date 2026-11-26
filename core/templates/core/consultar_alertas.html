@@ -1,0 +1,349 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Historial de alertas | Accesos Vasculares{% endblock %}
+
+{% block header_actions %}
+
+<nav class="main-nav" aria-label="Navegación principal">
+
+    <a class="nav-link" href="{% url 'panel_especialista' %}">
+        Inicio
+    </a>
+
+    <a class="nav-link" href="{% url 'registrar_acceso' %}">
+        Registrar acceso
+    </a>
+
+    <a class="nav-link active"
+       href="{% url 'consultar_alertas' %}"
+       aria-current="page">
+        Consultar alertas
+    </a>
+
+    <a class="nav-link logout-link"
+       href="{% url 'logout_especialista' %}">
+        Salir
+    </a>
+
+</nav>
+
+{% endblock %}
+
+
+{% block content %}
+
+<section class="page-heading">
+
+    <p class="eyebrow">Seguimiento de valoraciones</p>
+
+    <h1>Historial de alertas</h1>
+
+    <p>
+        Busque un acceso vascular mediante su identificador QR
+        para consultar las alertas recibidas y los comentarios
+        registrados durante cada atención.
+    </p>
+
+</section>
+
+
+<section class="card search-card">
+
+    <div class="card-heading">
+
+        <h2>Buscar acceso vascular</h2>
+
+        <p>
+            Introduzca el identificador que aparece en el código QR.
+        </p>
+
+    </div>
+
+
+    <form
+        method="get"
+        action="{% url 'consultar_alertas' %}"
+        class="search-form"
+    >
+
+        <div class="search-input-group">
+
+            <label for="codigo_qr">
+                Identificador QR
+            </label>
+
+            <input
+                type="text"
+                id="codigo_qr"
+                name="codigo_qr"
+                value="{{ codigo_qr }}"
+                placeholder="Ejemplo: FAV1-000013"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                required
+            >
+
+            <span class="search-hint">
+                Ejemplos: FAV1-000013, CVC5-000006 o MIX9-000009.
+                También se admiten los identificadores anteriores.
+            </span>
+
+        </div>
+
+
+        <button class="btn btn-primary" type="submit">
+            Buscar acceso
+            <span aria-hidden="true">→</span>
+        </button>
+
+    </form>
+
+</section>
+
+
+{% if mensaje_error %}
+
+    <div class="alert-message alert-error" role="alert">
+
+        <strong>No se encontró el acceso.</strong>
+
+        <br>
+
+        {{ mensaje_error }}
+
+        Compruebe el identificador e inténtelo nuevamente.
+
+    </div>
+
+
+{% elif acceso %}
+
+    <section class="card card-padding">
+
+        <div class="result-header">
+
+            <div>
+
+                <p class="eyebrow">Acceso localizado</p>
+
+                <h2 class="section-title">
+                    {{ acceso.get_tipo_display }}
+                </h2>
+
+                {% if acceso.ubicacion %}
+
+                    <p>
+                        <strong>Ubicación:</strong>
+                        {{ acceso.get_ubicacion_display }}
+                    </p>
+
+                {% endif %}
+
+                <p>
+                    Registro correspondiente al identificador consultado.
+                </p>
+
+            </div>
+
+            <span class="result-code">
+                {{ acceso.codigo_qr }}
+            </span>
+
+        </div>
+
+
+        <div class="info-strip">
+
+            <div class="info-strip-icon" aria-hidden="true">
+                i
+            </div>
+
+            <div>
+
+                <strong>Historial de valoraciones</strong>
+
+                <p>
+                    Las fechas de atención corresponden al momento
+                    registrado para la valoración. La fecha de recepción
+                    indica cuándo se guardó la alerta en el servidor.
+                    Los comentarios son proporcionados por el enfermero
+                    general y pueden estar vacíos.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="card table-card section-spaced">
+
+        <div class="table-card-heading">
+
+            <div>
+
+                <h2>Alertas registradas</h2>
+
+                <p>
+                    Ordenadas desde la atención más reciente.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        {% if alertas %}
+
+            <div class="table-wrap">
+
+                <table class="data-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Fecha de atención</th>
+                            <th>Hora</th>
+                            <th>Nivel de alerta</th>
+                            <th>Comentario del enfermero</th>
+                            <th>Recepción en servidor</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for alerta in alertas %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="date-primary">
+                                        {{ alerta.fecha_hora_atencion|date:"d/m/Y" }}
+                                    </span>
+                                </td>
+
+
+                                <td>
+                                    {{ alerta.fecha_hora_atencion|date:"H:i" }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if alerta.nivel == 'VERDE' %}
+
+                                        <span class="badge badge-verde">
+                                            Verde
+                                        </span>
+
+                                    {% elif alerta.nivel == 'AMARILLA' %}
+
+                                        <span class="badge badge-amarilla">
+                                            Amarilla
+                                        </span>
+
+                                    {% elif alerta.nivel == 'ROJA' %}
+
+                                        <span class="badge badge-roja">
+                                            Roja
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge">
+                                            {{ alerta.get_nivel_display }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td style="min-width: 240px; max-width: 360px; white-space: normal; overflow-wrap: anywhere;">
+
+                                    {% if alerta.comentario %}
+
+                                        {{ alerta.comentario|linebreaksbr }}
+
+                                    {% else %}
+
+                                        <span class="date-secondary">
+                                            Sin comentario registrado
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="date-primary">
+                                        {{ alerta.fecha_recepcion|date:"d/m/Y" }}
+                                    </span>
+
+                                    <span class="date-secondary">
+                                        {{ alerta.fecha_recepcion|date:"H:i" }}
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon" aria-hidden="true">
+                    —
+                </div>
+
+                <h3>Sin alertas registradas</h3>
+
+                <p>
+                    El acceso existe, pero todavía no tiene alertas
+                    registradas en la plataforma. Cuando se reciban
+                    valoraciones sincronizadas, aparecerán en este historial.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+{% elif not codigo_qr %}
+
+    <section class="card empty-state">
+
+        <div class="empty-icon" aria-hidden="true">
+            ⌕
+        </div>
+
+        <h3>Busque un acceso vascular</h3>
+
+        <p>
+            Introduzca un identificador QR en el campo superior
+            para consultar su información y el historial de alertas.
+        </p>
+
+    </section>
+
+{% endif %}
+
+{% endblock %}

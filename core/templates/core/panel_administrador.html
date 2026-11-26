@@ -1,0 +1,317 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Panel administrador | Accesos Vasculares{% endblock %}
+
+{% block brand_url %}{% url 'panel_administrador' %}{% endblock %}
+
+{% block header_actions %}
+
+<nav class="main-nav" aria-label="Navegación administrativa">
+
+    <a
+        class="nav-link active"
+        href="{% url 'panel_administrador' %}"
+        aria-current="page"
+    >
+        Inicio
+    </a>
+
+    <a
+        class="nav-link"
+        href="{% url 'crear_especialista' %}"
+    >
+        Crear especialista
+    </a>
+
+    <form
+        method="POST"
+        action="{% url 'logout_administrador' %}"
+        class="logout-form"
+    >
+        {% csrf_token %}
+
+        <button
+            type="submit"
+            class="nav-link logout-link"
+        >
+            Cerrar sesión
+        </button>
+
+    </form>
+
+</nav>
+
+{% endblock %}
+
+
+{% block content %}
+
+{% if messages %}
+
+    {% for message in messages %}
+
+        <div
+            class="alert-message {% if message.tags == 'error' %}alert-error{% else %}alert-info{% endif %}"
+            role="status"
+        >
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+
+<section class="welcome-banner">
+
+    <div class="welcome-content">
+
+        <p class="eyebrow">Administración</p>
+
+        <h1>
+            Bienvenido/a, {{ request.user.username }}
+        </h1>
+
+        <p>
+            Gestione las cuentas de los enfermeros especialistas
+            que tendrán acceso a la plataforma web.
+        </p>
+
+    </div>
+
+    <div class="welcome-side">
+
+        <div class="status-card">
+
+            <span>Rol actual</span>
+
+            <strong>Administrador</strong>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="feature-grid">
+
+    <article class="feature-card">
+
+        <div class="feature-icon">
+            +
+        </div>
+
+        <h3>Crear especialista</h3>
+
+        <p>
+            Registre un nuevo usuario, defina su contraseña inicial
+            y asigne automáticamente el rol de especialista.
+        </p>
+
+        <a
+            class="btn btn-primary"
+            href="{% url 'crear_especialista' %}"
+        >
+            Crear nueva cuenta
+            <span aria-hidden="true">→</span>
+        </a>
+
+    </article>
+
+
+    <article class="feature-card">
+
+        <div class="feature-icon navy">
+            #
+        </div>
+
+        <h3>Cuentas registradas</h3>
+
+        <p>
+            Actualmente existen
+            <strong>{{ especialistas|length }}</strong>
+            cuentas pertenecientes al grupo de especialistas.
+        </p>
+
+        <a
+            class="btn btn-secondary"
+            href="#lista-especialistas"
+        >
+            Ver listado
+            <span aria-hidden="true">↓</span>
+        </a>
+
+    </article>
+
+</section>
+
+
+<section class="info-strip">
+
+    <div class="info-strip-icon">
+        i
+    </div>
+
+    <div>
+
+        <strong>Responsabilidad del administrador</strong>
+
+        <p>
+            Este panel se limita a las cuentas de acceso de los
+            especialistas. No permite registrar accesos vasculares,
+            generar códigos QR ni modificar las alertas clínicas.
+        </p>
+
+    </div>
+
+</section>
+
+
+<section
+    id="lista-especialistas"
+    class="card table-card section-spaced"
+>
+
+    <div class="table-card-heading">
+
+        <div>
+
+            <h2>Especialistas registrados</h2>
+
+            <p>
+                Listado de cuentas asociadas al rol Especialistas.
+            </p>
+
+        </div>
+
+        <a
+            class="btn btn-primary"
+            href="{% url 'crear_especialista' %}"
+        >
+            + Añadir especialista
+        </a>
+
+    </div>
+
+
+    {% if especialistas %}
+
+        <div class="table-wrap">
+
+            <table class="data-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Nombre completo</th>
+                        <th>Correo electrónico</th>
+                        <th>Estado</th>
+                        <th>Fecha de registro</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for especialista in especialistas %}
+
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    {{ especialista.username }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ especialista.get_full_name|default:"No registrado" }}
+                            </td>
+
+                            <td>
+                                {{ especialista.email|default:"—" }}
+                            </td>
+
+                            <td>
+
+                                {% if especialista.is_active %}
+
+                                    <span class="badge badge-verde">
+                                        Activa
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge badge-roja">
+                                        Inactiva
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ especialista.date_joined|date:"d/m/Y H:i" }}
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-icon">+</div>
+
+            <h3>Aún no hay especialistas registrados</h3>
+
+            <p>
+                Cree la primera cuenta para habilitar el acceso
+                a la plataforma del enfermero especialista.
+            </p>
+
+            <a
+                class="btn btn-primary"
+                href="{% url 'crear_especialista' %}"
+            >
+                Crear primera cuenta
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<div class="form-note">
+
+    <div class="info-strip-icon">
+        i
+    </div>
+
+    <div>
+
+        <strong>Protección de credenciales</strong>
+
+        <p>
+            Las contraseñas no se muestran en el listado ni se
+            almacenan en texto legible. La contraseña inicial se
+            establece al crear la cuenta y debe comunicarse al
+            especialista de manera segura.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

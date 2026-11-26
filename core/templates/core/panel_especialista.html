@@ -1,0 +1,173 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Panel principal | Accesos Vasculares{% endblock %}
+
+{% block header_actions %}
+
+<nav class="main-nav" aria-label="Navegación principal">
+
+    <a
+        class="nav-link active"
+        href="{% url 'panel_especialista' %}"
+        aria-current="page"
+    >
+        Inicio
+    </a>
+
+    <a
+        class="nav-link"
+        href="{% url 'registrar_acceso' %}"
+    >
+        Registrar acceso
+    </a>
+
+    <a
+        class="nav-link"
+        href="{% url 'consultar_alertas' %}"
+    >
+        Consultar alertas
+    </a>
+
+    <a
+        class="nav-link logout-link"
+        href="{% url 'logout_especialista' %}"
+    >
+        Cerrar sesión
+    </a>
+
+</nav>
+
+{% endblock %}
+
+
+{% block content %}
+
+<section class="welcome-banner">
+
+    <div class="welcome-content">
+
+        <p class="eyebrow">Panel de control</p>
+
+        <h1>
+            Bienvenido/a,
+            {{ request.user.first_name|default:request.user.username }}
+        </h1>
+
+        <p>
+            Desde este espacio puede registrar accesos vasculares,
+            generar sus identificadores QR y consultar las alertas
+            asociadas a los accesos que tiene registrados.
+        </p>
+
+    </div>
+
+    <div class="welcome-side">
+
+        <div class="status-card">
+
+            <span>Sesión actual</span>
+
+            <strong>
+                {{ request.user.get_full_name|default:request.user.username }}
+            </strong>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section>
+
+    <div class="section-intro">
+
+        <div>
+            <h2>Gestión de accesos vasculares</h2>
+
+            <p>
+                Seleccione la operación que desea realizar.
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="feature-grid">
+
+        <article class="feature-card">
+
+            <div class="feature-icon" aria-hidden="true">
+                +
+            </div>
+
+            <h3>Registrar acceso vascular</h3>
+
+            <p>
+                Registre un acceso de tipo FAV o CVC.
+                El sistema generará automáticamente su identificador
+                único y el código QR correspondiente.
+            </p>
+
+            <a
+                class="btn btn-primary"
+                href="{% url 'registrar_acceso' %}"
+            >
+                Registrar nuevo acceso
+                <span aria-hidden="true">→</span>
+            </a>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <div class="feature-icon navy" aria-hidden="true">
+                ⌕
+            </div>
+
+            <h3>Consultar alertas</h3>
+
+            <p>
+                Busque un acceso mediante su identificador QR
+                y consulte el historial de alertas, sus fechas
+                de atención y la recepción en el servidor.
+            </p>
+
+            <a
+                class="btn btn-secondary"
+                href="{% url 'consultar_alertas' %}"
+            >
+                Consultar historial
+                <span aria-hidden="true">→</span>
+            </a>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<section class="info-strip">
+
+    <div class="info-strip-icon" aria-hidden="true">
+        i
+    </div>
+
+    <div>
+
+        <strong>Información del prototipo</strong>
+
+        <p>
+            Los códigos QR identifican el acceso vascular mediante
+            un código como FAV-000001 o CVC-000001. No deben contener
+            nombres, cédulas ni otros datos personales del paciente.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

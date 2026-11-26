@@ -1,0 +1,135 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Acceso registrado | Accesos Vasculares{% endblock %}
+
+{% block header_actions %}
+
+<nav class="main-nav" aria-label="Navegación principal">
+
+    <a class="nav-link" href="{% url 'panel_especialista' %}">
+        Inicio
+    </a>
+
+    <a class="nav-link" href="{% url 'registrar_acceso' %}">
+        Registrar acceso
+    </a>
+
+    <a class="nav-link" href="{% url 'consultar_alertas' %}">
+        Consultar alertas
+    </a>
+
+</nav>
+
+{% endblock %}
+
+
+{% block content %}
+
+<section class="card success-card">
+
+    <div class="success-mark" aria-hidden="true">
+        ✓
+    </div>
+
+    <div class="success-label">
+        Registro completado
+    </div>
+
+    <h1>Acceso vascular registrado</h1>
+
+    <p class="description">
+        El acceso se ha guardado correctamente.
+        Verifique el tipo, la ubicación y el identificador
+        antes de descargar o imprimir el código QR.
+    </p>
+
+
+    <p class="access-type">
+        Tipo de acceso vascular
+    </p>
+
+    <h2>
+        {{ acceso.get_tipo_display }}
+    </h2>
+
+
+    <p class="access-type">
+        Ubicación exacta
+    </p>
+
+    {% if acceso.ubicacion %}
+
+        <h2>
+            {{ acceso.get_ubicacion_display }}
+        </h2>
+
+    {% else %}
+
+        <p class="description">
+            Este registro es anterior a la incorporación
+            de las ubicaciones exactas.
+        </p>
+
+    {% endif %}
+
+
+    <p class="access-type">
+        Identificador del acceso
+    </p>
+
+    <div class="access-code"
+         aria-label="Identificador del acceso vascular">
+
+        {{ acceso.codigo_qr }}
+
+    </div>
+
+
+    <div class="qr-frame">
+
+        <img
+            class="qr-image"
+            src="{% url 'generar_qr' acceso.pk %}"
+            alt="Código QR del acceso {{ acceso.codigo_qr }}"
+        >
+
+    </div>
+
+
+    <p class="qr-caption">
+        El código QR contiene únicamente el identificador
+        del acceso vascular, incluida la ubicación codificada.
+    </p>
+
+
+    <div class="btn-group no-print">
+
+        <a
+            class="btn btn-secondary"
+            href="{% url 'generar_qr' acceso.pk %}"
+            download="{{ acceso.codigo_qr }}.png"
+        >
+            Descargar QR
+        </a>
+
+        <button
+            class="btn btn-secondary"
+            type="button"
+            onclick="window.print()"
+        >
+            Imprimir QR
+        </button>
+
+        <a
+            class="btn btn-primary"
+            href="{% url 'panel_especialista' %}"
+        >
+            Volver al panel
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
